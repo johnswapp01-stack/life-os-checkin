@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<title>life-os check-in</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#fafaf9;--bg2:#f0eeeb;--text:#1a1a1a;--text2:#6b6b68;--text3:#9c9a92;--accent:#1d9e75;--accent-bg:#e1f5ee;--border:#e0ded8;--danger:#e24b4a;--danger-bg:#fcebeb;--radius:12px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--bg2:#1a1a18;--text:#e8e6df;--text2:#9c9a92;--text3:#6b6b68;--accent:#5dcaa5;--accent-bg:#0a2e22;--border:#2c2c2a;--danger:#f09595;--danger-bg:#2a1313}}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100dvh;padding:0 0 env(safe-area-inset-bottom)}
+.container{max-width:420px;margin:0 auto;padding:20px 20px 40px}
+header{padding:16px 0 20px;display:flex;align-items:baseline;justify-content:space-between}
+header h1{font-size:20px;font-weight:600;letter-spacing:-0.3px}
+.dpw{display:flex;align-items:center;gap:8px}
+.dn{width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.dn:active{background:var(--border)}
+.di{font-size:13px;font-family:var(--font);color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;-webkit-appearance:none}
+.tb{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--accent-bg);color:var(--accent);margin-left:4px}
+.bb{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;background:#faeeda;color:#854f0b;margin-left:4px}
+@media(prefers-color-scheme:dark){.bb{background:#2a1e08;color:#f0c060}}
+.metric{margin-bottom:20px}
+.metric-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.metric-label{font-size:14px;font-weight:500;color:var(--text)}
+.metric-value{font-size:22px;font-weight:600;min-width:36px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+.sl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin:28px 0 12px}
+.ti{width:100%;padding:12px 14px;font-size:14px;font-family:var(--font);border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);outline:none;transition:border-color 0.2s}
+.ti:focus{border-color:var(--accent)}
+.ti::placeholder{color:var(--text3)}
+textarea.ti{min-height:60px;resize:vertical}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb{padding:10px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text2);cursor:pointer;transition:all 0.15s;text-align:left;-webkit-tap-highlight-color:transparent}
+.sb.active{background:var(--danger-bg);border-color:var(--danger);color:var(--danger);font-weight:500}
+.btn{width:100%;padding:16px;font-size:16px;font-weight:600;font-family:var(--font);border:none;border-radius:var(--radius);background:var(--accent);color:#fff;cursor:pointer;margin-top:28px;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(0.98);opacity:0.9}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.st{text-align:center;padding:12px;border-radius:var(--radius);margin-top:12px;font-size:14px;font-weight:500}
+.st.ok{background:var(--accent-bg);color:var(--accent)}
+.st.err{background:var(--danger-bg);color:var(--danger)}
+.setup{padding:40px 20px;text-align:center}
+.setup h2{font-size:18px;margin-bottom:8px}
+.setup p{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.setup input{width:100%;max-width:360px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+var U="https://mgvofxiisbtlkwtjcdmu.supabase.co/functions/v1/daily-log";
+var S=["Omega-3 Fish Oil","Bee Pollen","NAC","Magnesium Glycinate","CoQ10","D3 + K2","B Complex","PQQ Complex","Seed DS-01"];
+var a=document.getElementById("app");
+function gd(o){var d=new Date();d.setDate(d.getDate()+(o||0));return d.toLocaleDateString("en-CA",{timeZone:"America/Denver"})}
+function fd(s){var d=new Date(s+"T12:00:00");return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+var T=gd(0);
+function gk(){return localStorage.getItem("lifeos_api_key")}
+function sk(k){localStorage.setItem("lifeos_api_key",k)}
+var st={sh:7,sq:7,en:7,co:7,mo:7,sr:3,ex:"",no:"",sk:{},dt:T};
+function setup(){
+  a.innerHTML='<div class="setup"><h2>life-os check-in</h2><p>Enter your API key to connect.<br>You only need to do this once.</p><input class="ti" id="ki" type="password" placeholder="Paste your LIFE_OS_API_KEY" autocomplete="off"><br><br><button class="btn" onclick="dokey()">Connect</button></div>';
+}
+function dokey(){var k=document.getElementById("ki").value.trim();if(k.length>10){sk(k);render()}}
+function render(){
+  var it=(st.dt===T);
+  var bc=it?"tb":"bb";
+  var bt=it?"today":fd(st.dt);
+  var bl=it?"Log today":"Log "+fd(st.dt);
+  var ms=[{k:"sh",l:"Sleep hours",mn:3,mx:10,s:0.5},{k:"sq",l:"Sleep quality",mn:1,mx:10,s:1},{k:"en",l:"Energy",mn:1,mx:10,s:1},{k:"co",l:"Focus / clarity",mn:1,mx:10,s:1},{k:"mo",l:"Mood",mn:1,mx:10,s:1},{k:"sr",l:"Stress",mn:1,mx:10,s:1}];
+  var h='<header><h1>check-in</h1><div class="dpw">';
+  h+='<button class="dn" onclick="sd(-1)">&larr;</button>';
+  h+='<input type="date" class="di" id="dp" value="'+st.dt+'" max="'+T+'" onchange="pd(this.value)">';
+  h+='<button class="dn" onclick="sd(1)">&rarr;</button>';
+  h+='<span class="'+bc+'">'+bt+'</span></div></header>';
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i],v=st[m.k],d=(m.k==="sh")?v.toFixed(1)+"h":v;
+    h+='<div class="metric"><div class="metric-header"><span class="metric-label">'+m.l+'</span>';
+    h+='<span class="metric-value" id="v-'+m.k+'">'+d+'</span></div>';
+    h+='<input type="range" min="'+m.mn+'" max="'+m.mx+'" step="'+m.s+'" value="'+v+'" oninput="um(this,\''+m.k+'\','+(m.s<1)+')"></div>';
+  }
+  h+='<div class="sl">Exercise</div>';
+  h+='<input class="ti" placeholder="e.g. 30min walk, gym..." value="'+st.ex+'" oninput="st.ex=this.value">';
+  h+='<div class="sl">Skipped supplements</div><div class="sg">';
+  for(var j=0;j<S.length;j++){var n=S[j],ac=st.sk[n]?" active":"";h+='<div class="sb'+ac+'" onclick="ts(this,\''+n+'\')">'+n+'</div>';}
+  h+='</div><div class="sl">Notes</div>';
+  h+='<textarea class="ti" placeholder="Anything notable..." oninput="st.no=this.value">'+st.no+'</textarea>';
+  h+='<button class="btn" id="sub" onclick="go()">'+bl+'</button><div id="sa"></div>';
+  a.innerHTML=h;
+}
+function pd(v){if(v>T)v=T;st.dt=v;render()}
+function sd(d){var x=new Date(st.dt+"T12:00:00");x.setDate(x.getDate()+d);var i=x.toISOString().split("T")[0];if(i>T)return;st.dt=i;render()}
+function um(el,k,f){var v=f?parseFloat(el.value):parseInt(el.value);st[k]=v;var e=document.getElementById("v-"+k);e.textContent=(k==="sh")?v.toFixed(1)+"h":v}
+function ts(el,n){if(st.sk[n]){delete st.sk[n];el.className="sb"}else{st.sk[n]=true;el.className="sb active"}}
+async function go(){
+  var b=document.getElementById("sub"),sa=document.getElementById("sa");
+  b.disabled=true;b.textContent="Logging...";sa.innerHTML="";
+  var mp={"Omega-3 Fish Oil":"omega","Bee Pollen":"bee pollen","NAC":"nac","Magnesium Glycinate":"magnesium","CoQ10":"coq10","D3 + K2":"d3","B Complex":"b complex","PQQ Complex":"pqq","Seed DS-01":"seed"};
+  var sk=[];for(var s in st.sk){if(st.sk[s])sk.push(mp[s]||s.toLowerCase())}
+  var bd={date:st.dt,sleep_hours:st.sh,sleep_quality:st.sq,energy:st.en,cognitive:st.co,mood:st.mo,stress:st.sr,exercise:st.ex||null,notes:st.no||null,skipped_supplements:sk};
+  try{
+    var r=await fetch(U,{method:"POST",headers:{"Content-Type":"application/json","x-api-key":gk()},body:JSON.stringify(bd)});
+    var d=await r.json();
+    if(d.success){var c=sk.length;var it=(st.dt===T);sa.innerHTML='<div class="st ok">'+(it?"Logged!":"Logged "+fd(st.dt)+"!")+" "+(9-c)+"/9 supplements"+(c>0?", "+c+" skipped":"")+".</div>";b.textContent="Logged";}
+    else throw new Error(d.error||"Unknown error");
+  }catch(e){sa.innerHTML='<div class="st err">'+e.message+"</div>";b.disabled=false;b.textContent="Retry";}
+}
+if(gk())render();else setup();
+</script>
+</body>
+</html>
